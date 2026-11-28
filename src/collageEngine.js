@@ -194,7 +194,7 @@ export class CollageEngine {
         const rightH = (innerH - s) / 2;
         slots.push({ x: p, y: p, width: leftW, height: innerH });
         slots.push({ x: p + leftW + s, y: p, width: rightW, height: rightH });
-        slots.push({ x: p + leftW + s, y: p, width: rightW, height: rightH });
+        slots.push({ x: p + leftW + s, y: p + rightH + s, width: rightW, height: rightH });
         break;
       }
 
