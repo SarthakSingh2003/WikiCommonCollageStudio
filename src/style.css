@@ -392,6 +392,26 @@ body {
   flex-direction: column;
 }
 
+.canvas-viewport-container.drag-over::after {
+  content: 'Drop images to add them to your collage';
+  position: absolute;
+  inset: 8px;
+  border: 2px dashed var(--pastel-lavender-accent);
+  background: color-mix(in srgb, var(--pastel-lavender-light) 85%, transparent);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px;
+  color: var(--pastel-lavender-dark);
+  font-family: var(--font-main);
+  font-size: 14px;
+  font-weight: 600;
+  pointer-events: none;
+  z-index: 25;
+}
+
 .viewport-banner {
   background: linear-gradient(90deg, #FFF3CD, #FFE8CC);
   border-bottom: 1px solid #FFE08A;

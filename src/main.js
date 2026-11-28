@@ -2488,31 +2488,65 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('btn-upload-file').addEventListener('click', () => localFileInput.click());
   document.getElementById('btn-add-photos').addEventListener('click', () => localFileInput.click());
 
-  localFileInput.addEventListener('change', e => {
-    const files = e.target.files;
+  function addLocalImageFiles(files) {
     if (!files || files.length === 0) return;
 
-    Array.from(files).forEach(file => {
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const img = new Image();
-        img.onload = () => {
-          const photo = new CollagePhoto(img, {
-            title: file.name.replace(/\.[^/.]+$/, ''),
-            author: 'Local Contributor',
-            license: 'Own Work / CC BY-SA 4.0'
-          });
-          engine.addPhoto(photo);
-          updateFilmstrip();
-          updateLayersList();
-          syncControlsToActivePhoto();
-          history.recordChange();
+    Array.from(files)
+      .filter(file => file.type.startsWith('image/'))
+      .forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const photo = new CollagePhoto(img, {
+              title: file.name.replace(/\.[^/.]+$/, ''),
+              author: 'Local Contributor',
+              license: 'Own Work / CC BY-SA 4.0'
+            });
+            engine.addPhoto(photo);
+            updateFilmstrip();
+            updateLayersList();
+            syncControlsToActivePhoto();
+            history.recordChange();
+          };
+          img.src = ev.target.result;
         };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
+        reader.readAsDataURL(file);
+      });
+  }
+
+  localFileInput.addEventListener('change', e => {
+    addLocalImageFiles(e.target.files);
     e.target.value = '';
+  });
+
+  let dragDepth = 0;
+
+  canvasViewport.addEventListener('dragenter', e => {
+    if (!e.dataTransfer?.types?.includes('Files')) return;
+    e.preventDefault();
+    dragDepth += 1;
+    canvasViewport.classList.add('drag-over');
+  });
+
+  canvasViewport.addEventListener('dragover', e => {
+    if (!e.dataTransfer?.types?.includes('Files')) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  });
+
+  canvasViewport.addEventListener('dragleave', e => {
+    if (!e.dataTransfer?.types?.includes('Files')) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    canvasViewport.classList.toggle('drag-over', dragDepth > 0);
+  });
+
+  canvasViewport.addEventListener('drop', e => {
+    if (!e.dataTransfer?.types?.includes('Files')) return;
+    e.preventDefault();
+    dragDepth = 0;
+    canvasViewport.classList.remove('drag-over');
+    addLocalImageFiles(e.dataTransfer.files);
   });
 
   function loadRemoteImage(photoMeta) {
